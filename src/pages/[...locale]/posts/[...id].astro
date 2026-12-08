@@ -1,0 +1,22 @@
+---
+import { render } from "astro:content";
+
+import { getLocalePath } from "@/i18n/utils";
+import BlogPost from "@/layouts/BlogPost.astro";
+import { getAllBlogPosts } from "@/lib/content";
+
+export async function getStaticPaths() {
+  const posts = await getAllBlogPosts();
+  return posts.map((post) => ({
+    params: { locale: getLocalePath(post.locale), id: post.slug },
+    props: post,
+  }));
+}
+
+const post = Astro.props;
+const { Content } = await render(post);
+---
+
+<BlogPost {...post.data} locale={post.locale}>
+  <Content />
+</BlogPost>

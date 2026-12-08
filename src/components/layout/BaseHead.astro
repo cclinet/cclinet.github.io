@@ -1,0 +1,58 @@
+---
+import MathAssets from "@/components/blog/MathAssets.astro";
+import { getMessages } from "@/i18n/messages";
+import { getLocale, getLocalizedFilePath } from "@/i18n/utils";
+import { getAlternateLocaleLinks } from "@/lib/routing";
+import "@/styles/global.css";
+
+interface Props {
+  title: string;
+  description?: string | undefined;
+  hasMath?: boolean | undefined;
+  type?: "website" | "article" | undefined;
+}
+
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+const locale = getLocale(Astro.currentLocale);
+const t = getMessages(locale);
+
+const { title, description, hasMath = false, type = "website" } = Astro.props;
+const ogLocale = locale === "zh" ? "zh_CN" : "en_US";
+const alternateLinks = await getAlternateLocaleLinks(
+  Astro.url.pathname,
+  locale,
+);
+---
+
+<meta charset="utf-8" />
+<meta content="width=device-width,initial-scale=1" name="viewport" />
+<link href="/favicon.svg" rel="icon" type="image/svg+xml" />
+<meta content={Astro.generator} name="generator" />
+<link href="/sitemap-index.xml" rel="sitemap" />
+<link href={canonicalURL} rel="canonical" />
+{alternateLinks.map(({ hreflang, href }) => (
+  <link href={new URL(href, Astro.site)} hreflang={hreflang} rel="alternate" />
+))}
+<title>{title}</title>
+
+<meta content={title} name="title" />
+{description && <meta content={description} name="description" />}
+
+<meta content={type} property="og:type" />
+<meta content={canonicalURL} property="og:url" />
+<meta content={title} property="og:title" />
+<meta content={t.site.title} property="og:site_name" />
+<meta content={ogLocale} property="og:locale" />
+{description && <meta content={description} property="og:description" />}
+<meta content="summary" name="twitter:card" />
+<meta content={title} name="twitter:title" />
+{description && <meta content={description} name="twitter:description" />}
+
+<link
+  href={new URL(getLocalizedFilePath(locale, "/rss.xml"), Astro.site)}
+  rel="alternate"
+  title={t.site.title}
+  type="application/rss+xml"
+/>
+
+{hasMath && <MathAssets />}

@@ -1,0 +1,25 @@
+---
+import { render } from "astro:content";
+
+import { getLocalePath } from "@/i18n/utils";
+import MathPost from "@/layouts/MathPost.astro";
+import { getAllMathPosts } from "@/lib/content";
+
+export async function getStaticPaths() {
+  const posts = await getAllMathPosts();
+  return posts.map((post) => ({
+    params: {
+      locale: getLocalePath(post.locale),
+      id: `${post.category}/${post.slug}`,
+    },
+    props: post,
+  }));
+}
+
+const post = Astro.props;
+const { Content } = await render(post);
+---
+
+<MathPost {...post.data}>
+  <Content />
+</MathPost>

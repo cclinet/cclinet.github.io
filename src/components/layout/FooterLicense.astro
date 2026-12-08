@@ -1,0 +1,23 @@
+---
+import { getMessages } from "@/i18n/messages";
+import { getLocale } from "@/i18n/utils";
+
+const t = getMessages(getLocale(Astro.currentLocale));
+---
+
+<footer class="mt-12 border-t border-zinc-200 pt-6">
+  <p
+    class="text-center text-xs text-zinc-500 sm:text-left"
+    property="cc:license"
+  >
+    {t.labels.licensePrefix}{" "}
+    <a
+      class="inline-flex underline-offset-2 hover:text-zinc-900 hover:underline"
+      href="https://creativecommons.org/licenses/by-nc/4.0/?ref=chooser-v1"
+      rel="license noopener noreferrer"
+      target="_blank"
+    >
+      CC BY-NC 4.0
+    </a>
+  </p>
+</footer>

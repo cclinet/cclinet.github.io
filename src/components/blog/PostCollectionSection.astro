@@ -1,0 +1,18 @@
+---
+import TitleList from "@/components/blog/TitleList.astro";
+import type { BlogPost } from "@/lib/content";
+
+interface Props {
+  title: string;
+  introduction?: string;
+  posts: BlogPost[];
+}
+
+const { title, introduction, posts } = Astro.props;
+---
+
+<div class="mb-8">
+  <h1 class="mb-4 text-3xl font-bold text-zinc-900">{title}</h1>
+  {introduction && <p class="text-zinc-600">{introduction}</p>}
+</div>
+<TitleList {posts} />

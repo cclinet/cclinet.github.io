@@ -1,0 +1,45 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+@theme {
+  --color-surface: var(--color-zinc-50);
+  --color-ink: var(--color-zinc-900);
+  --color-ink-muted: var(--color-zinc-600);
+  --color-accent: var(--color-blue-600);
+}
+
+.prose :where(:not(pre) > code) {
+  border-radius: 0.375rem;
+  background-color: var(--color-zinc-100);
+  padding: 0.15em 0.4em;
+  font-weight: 500;
+}
+
+.prose :where(:not(pre) > code)::before,
+.prose :where(:not(pre) > code)::after {
+  content: none;
+}
+
+.prose :where(blockquote) {
+  font-style: normal;
+}
+
+.prose :where(blockquote p:first-of-type)::before,
+.prose :where(blockquote p:last-of-type)::after {
+  content: none;
+}
+
+.prose .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-block: 0.25rem;
+}
+
+.prose :where(table) {
+  display: block;
+  overflow-x: auto;
+}
+
+@view-transition {
+  navigation: auto;
+}

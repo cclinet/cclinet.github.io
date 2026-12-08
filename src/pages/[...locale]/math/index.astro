@@ -1,0 +1,39 @@
+---
+import type { GetStaticPaths } from "astro";
+
+import { getMessages } from "@/i18n/messages";
+import { getLocaleStaticPaths, getLocalizedPath } from "@/i18n/utils";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { getMathPostsByCategory } from "@/lib/content";
+
+export const getStaticPaths = (() =>
+  getLocaleStaticPaths()) satisfies GetStaticPaths;
+
+const { locale } = Astro.props;
+const t = getMessages(locale);
+const postsByCategory = await getMathPostsByCategory(locale);
+---
+
+<BaseLayout
+  description={t.pages.math.description}
+  title={`${t.pages.math.title} - ${t.site.title}`}
+>
+  <div>{t.pages.math.introduction}</div>
+  {[...postsByCategory].map(([category, posts]) => (
+    <>
+      <h2>{category}</h2>
+      <div class="flex flex-col">
+        {posts.map((post) => (
+          <a
+            href={getLocalizedPath(
+              locale,
+              `/math/${post.category}/${post.slug}/`,
+            )}
+          >
+            {post.data.title}
+          </a>
+        ))}
+      </div>
+    </>
+  ))}
+</BaseLayout>

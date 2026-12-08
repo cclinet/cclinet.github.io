@@ -1,0 +1,20 @@
+---
+import type { GetStaticPaths } from "astro";
+
+import TitleList from "@/components/blog/TitleList.astro";
+import { getMessages } from "@/i18n/messages";
+import { getLocaleStaticPaths } from "@/i18n/utils";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { getBlogPosts } from "@/lib/content";
+
+export const getStaticPaths = (() =>
+  getLocaleStaticPaths()) satisfies GetStaticPaths;
+
+const { locale } = Astro.props;
+const t = getMessages(locale);
+const posts = await getBlogPosts(locale);
+---
+
+<BaseLayout description={t.site.description} title={t.site.title}>
+  <TitleList {posts} />
+</BaseLayout>

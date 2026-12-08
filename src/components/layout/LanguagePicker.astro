@@ -1,0 +1,52 @@
+---
+import EN from "@/assets/icons/en.svg";
+import ZH from "@/assets/icons/zh.svg";
+import { locales } from "@/i18n/config";
+import { getLocale } from "@/i18n/utils";
+import { resolveLocalizedRoute } from "@/lib/routing";
+
+const icons = { zh: ZH, en: EN };
+const labels = { zh: "中文", en: "English" };
+const currentLocale = getLocale(Astro.currentLocale);
+
+const languages = await Promise.all(
+  locales.map(async (locale) => {
+    const { href } = await resolveLocalizedRoute(
+      Astro.url.pathname,
+      currentLocale,
+      locale,
+    );
+    return {
+      locale,
+      label: labels[locale],
+      icon: icons[locale],
+      href,
+    };
+  }),
+);
+---
+
+<div
+  class="flex items-center justify-end gap-1 lg:order-4 lg:justify-start"
+  role="group"
+>
+  {languages.map(({ locale, label, icon: Icon, href }) => {
+    const isCurrent = currentLocale === locale;
+    return (
+      <a
+        aria-current={isCurrent ? "page" : undefined}
+        aria-label={label}
+        class:list={[
+          "inline-flex items-center justify-center rounded-md p-1.5 transition-colors",
+          isCurrent
+            ? "pointer-events-none bg-zinc-100 opacity-50"
+            : "cursor-pointer hover:bg-zinc-100",
+        ]}
+        href={href}
+        title={label}
+      >
+        <Icon class="h-5 lg:h-6" height={24} width={24} />
+      </a>
+    );
+  })}
+</div>

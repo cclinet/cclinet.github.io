@@ -1,0 +1,47 @@
+---
+import type { GetStaticPaths } from "astro";
+
+import { getTagSlug } from "@/config/content";
+import { getMessages } from "@/i18n/messages";
+import { getLocaleStaticPaths, getLocalizedPath } from "@/i18n/utils";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { getTagSummaries } from "@/lib/content";
+
+export const getStaticPaths = (() =>
+  getLocaleStaticPaths()) satisfies GetStaticPaths;
+const { locale } = Astro.props;
+const t = getMessages(locale);
+const tags = await getTagSummaries(locale);
+---
+
+<BaseLayout
+  description={t.pages.tags.description}
+  title={`${t.pages.tags.title} - ${t.site.title}`}
+>
+  <section class="mx-auto max-w-3xl">
+    <div class="mb-8 flex items-baseline gap-3">
+      <h1 class="text-3xl font-bold text-zinc-900">{t.pages.tags.title}</h1>
+      <span class="rounded-full bg-zinc-100 px-2.5 py-0.5 text-sm font-medium text-zinc-500">
+        {tags.length}
+      </span>
+    </div>
+    <ul class="flex flex-wrap gap-3">
+      {tags.map(({ tag, count }) => (
+        <li>
+          <a
+            class="group inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-white px-4 py-2 text-sm font-medium text-zinc-800 shadow-xs transition duration-200 hover:-translate-y-0.5 hover:border-blue-200 hover:text-blue-600 hover:shadow-md hover:shadow-zinc-200/60"
+            href={getLocalizedPath(locale, `/tags/${getTagSlug(tag)}/`)}
+          >
+            <span class="text-zinc-400 transition-colors group-hover:text-blue-400">
+              #
+            </span>
+            <span>{tag}</span>
+            <span class="rounded-full bg-zinc-100 px-2 py-0.5 text-xs font-medium text-zinc-500 transition-colors group-hover:bg-blue-50 group-hover:text-blue-600">
+              {count}
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+</BaseLayout>

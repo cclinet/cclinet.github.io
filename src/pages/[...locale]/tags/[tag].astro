@@ -1,0 +1,52 @@
+---
+import TitleList from "@/components/blog/TitleList.astro";
+import { getTagSlug } from "@/config/content";
+import { locales } from "@/i18n/config";
+import { getMessages } from "@/i18n/messages";
+import { getLocale, getLocalePath, getLocalizedPath } from "@/i18n/utils";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { getPostsByTag } from "@/lib/content";
+
+export async function getStaticPaths() {
+  const localizedPaths = await Promise.all(
+    locales.map(async (locale) => {
+      const postsByTag = await getPostsByTag(locale);
+      return [...postsByTag].map(([tag, posts]) => ({
+        params: { locale: getLocalePath(locale), tag: getTagSlug(tag) },
+        props: { tag, posts },
+      }));
+    }),
+  );
+
+  return localizedPaths.flat();
+}
+
+const { tag, posts: curPosts } = Astro.props;
+const locale = getLocale(Astro.params.locale);
+const t = getMessages(locale);
+---
+
+<BaseLayout
+  description={`${t.pages.tags.description}: ${tag}`}
+  title={`${tag} - ${t.pages.tags.title}`}
+>
+  <div class="mb-8">
+    <a
+      class="mb-3 inline-flex items-center gap-1 text-sm text-zinc-500 transition-colors hover:text-blue-600"
+      href={getLocalizedPath(locale, "/tags/")}
+    >
+      <span aria-hidden="true">←</span>
+      <span>{t.pages.tags.title}</span>
+    </a>
+    <div class="flex flex-wrap items-baseline gap-3">
+      <h1 class="text-3xl font-bold text-zinc-900">
+        <span class="mr-1 text-zinc-400">#</span>
+        {tag}
+      </h1>
+      <span class="rounded-full bg-zinc-100 px-2.5 py-0.5 text-sm font-medium text-zinc-500">
+        {curPosts.length}
+      </span>
+    </div>
+  </div>
+  <TitleList posts={curPosts} />
+</BaseLayout>

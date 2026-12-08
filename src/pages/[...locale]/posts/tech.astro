@@ -1,0 +1,27 @@
+---
+import type { GetStaticPaths } from "astro";
+
+import PostCollectionSection from "@/components/blog/PostCollectionSection.astro";
+import { getMessages } from "@/i18n/messages";
+import { getLocaleStaticPaths } from "@/i18n/utils";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { getPostsBySection } from "@/lib/content";
+
+export const getStaticPaths = (() =>
+  getLocaleStaticPaths()) satisfies GetStaticPaths;
+
+const { locale } = Astro.props;
+const t = getMessages(locale);
+const techPosts = await getPostsBySection(locale, "tech");
+---
+
+<BaseLayout
+  description={t.pages.tech.description}
+  title={`${t.pages.tech.title} - ${t.site.title}`}
+>
+  <PostCollectionSection
+    introduction={t.pages.tech.introduction}
+    posts={techPosts}
+    title={t.pages.tech.title}
+  />
+</BaseLayout>
