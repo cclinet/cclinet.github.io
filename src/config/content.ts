@@ -11,6 +11,7 @@ export const ALLOWED_TAGS = [
   "Nanobind",
   "Personal",
   "Agent",
+  "Math",
 ] as const;
 
 export type BlogTag = (typeof ALLOWED_TAGS)[number];
@@ -28,6 +29,7 @@ export const TAG_SLUGS = {
   Nanobind: "nanobind",
   Personal: "personal",
   Agent: "agent",
+  Math: "math",
 } as const satisfies Record<BlogTag, string>;
 
 export function getTagSlug(tag: BlogTag): string {
