@@ -20,7 +20,6 @@ interface Messages {
     archives: { title: string; description: string };
     tech: { title: string; description: string; introduction: string };
     tags: { title: string; description: string };
-    math: { title: string; description: string; introduction: string };
     about: {
       title: string;
       description: string;
@@ -81,11 +80,6 @@ export const messages = {
         introduction: "分享技术见解与开发经验。",
       },
       tags: { title: "标签", description: "文章标签" },
-      math: {
-        title: "数学",
-        description: "数学相关内容",
-        introduction: "这里是一些数学相关的内容。",
-      },
       about: {
         title: "关于 CCLIN",
         description: "个人介绍",
@@ -147,11 +141,6 @@ export const messages = {
         introduction: "Notes and perspectives on software and engineering.",
       },
       tags: { title: "Tags", description: "Article tags" },
-      math: {
-        title: "Mathematics",
-        description: "Mathematics articles",
-        introduction: "Notes and exercises related to mathematics.",
-      },
       about: {
         title: "About CCLIN",
         description: "Personal introduction",

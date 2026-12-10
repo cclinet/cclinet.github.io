@@ -14,6 +14,14 @@ import {
 const locale = getLocale(Astro.currentLocale);
 const t = getMessages(locale);
 
+const currentPath = Astro.url.pathname.replace(/\/$/, "") || "/";
+const localeRoot = getLocalizedPath(locale, "/").replace(/\/$/, "") || "/";
+const isActive = (href: string) => {
+  const localized = getLocalizedPath(locale, href).replace(/\/$/, "") || "/";
+  if (localized === localeRoot) return currentPath === localeRoot;
+  return currentPath === localized || currentPath.startsWith(`${localized}/`);
+};
+
 const socialIcons = {
   rss: Rss,
   github: Github,
@@ -35,16 +43,25 @@ const socialIcons = {
         </button>
 
         <ul class="hidden flex-col gap-1 pl-2 lg:flex">
-          {group.items.map(({ label, href }) => (
-            <li class="transition-colors hover:text-blue-600">
-              <a
-                class="block py-0 text-base font-medium text-zinc-900"
-                href={getLocalizedPath(locale, href)}
+          {group.items.map(({ label, href }) => {
+            const active = isActive(href);
+            return (
+              <li
+                class:list={[
+                  "transition-colors",
+                  active ? "text-blue-600" : "hover:text-blue-600",
+                ]}
               >
-                {t.navigation.items[label]}
-              </a>
-            </li>
-          ))}
+                <a
+                  class="block py-0 text-base font-medium"
+                  aria-current={active ? "page" : undefined}
+                  href={getLocalizedPath(locale, href)}
+                >
+                  {t.navigation.items[label]}
+                </a>
+              </li>
+            );
+          })}
         </ul>
       </li>
     ))}

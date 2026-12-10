@@ -9,12 +9,6 @@ export type BlogPost = CollectionEntry<"blog"> & {
   slug: string;
 };
 
-export type MathPost = CollectionEntry<"mathCollection"> & {
-  locale: Locale;
-  category: string;
-  slug: string;
-};
-
 function parseLocaleId(id: string) {
   const [locale, ...path] = id.split("/");
 
@@ -86,38 +80,3 @@ export async function hasBlogPost(locale: Locale, slug: string) {
   return posts.some((post) => post.locale === locale && post.slug === slug);
 }
 
-export async function getAllMathPosts(): Promise<MathPost[]> {
-  const posts = await getCollection(
-    "mathCollection",
-    ({ data }) => !data.draft,
-  );
-
-  return posts.map((post) => {
-    const { locale, path } = parseLocaleId(post.id);
-    const [category, ...slugParts] = path;
-
-    if (!category || slugParts.length === 0) {
-      throw new Error(`Invalid math content id: ${post.id}`);
-    }
-
-    return { ...post, locale, category, slug: slugParts.join("/") };
-  });
-}
-
-export async function getMathPosts(locale: Locale): Promise<MathPost[]> {
-  const posts = await getAllMathPosts();
-  return newestFirst(posts.filter((post) => post.locale === locale));
-}
-
-export async function getMathPostsByCategory(locale: Locale) {
-  const posts = await getMathPosts(locale);
-  return Map.groupBy(posts, (post) => post.category);
-}
-
-export async function hasMathPost(locale: Locale, mathId: string) {
-  const posts = await getAllMathPosts();
-  return posts.some(
-    (post) =>
-      post.locale === locale && `${post.category}/${post.slug}` === mathId,
-  );
-}

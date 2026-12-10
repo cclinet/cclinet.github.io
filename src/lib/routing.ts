@@ -1,7 +1,7 @@
 import { getTagSlug } from "@/config/content";
 import { type Locale, defaultLocale, locales } from "@/i18n/config";
 import { getLocalizedPath, stripLocalePrefix } from "@/i18n/utils";
-import { getPostsByTag, hasBlogPost, hasMathPost } from "@/lib/content";
+import { getPostsByTag, hasBlogPost } from "@/lib/content";
 
 export const LOCALE_TAGS = {
   zh: "zh-CN",
@@ -41,18 +41,6 @@ export async function resolveLocalizedRoute(
     const exists = await hasBlogPost(targetLocale, postMatch[1]);
     return {
       href: getLocalizedPath(targetLocale, exists ? pathWithoutLocale : "/"),
-      isExactMatch: exists,
-    };
-  }
-
-  const mathMatch = normalizedPath.match(/^\/math\/(.+)$/);
-  if (mathMatch?.[1]) {
-    const exists = await hasMathPost(targetLocale, mathMatch[1]);
-    return {
-      href: getLocalizedPath(
-        targetLocale,
-        exists ? pathWithoutLocale : "/math/",
-      ),
       isExactMatch: exists,
     };
   }
