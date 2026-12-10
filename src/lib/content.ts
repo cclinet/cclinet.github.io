@@ -79,4 +79,3 @@ export async function hasBlogPost(locale: Locale, slug: string) {
   const posts = await getAllBlogPosts();
   return posts.some((post) => post.locale === locale && post.slug === slug);
 }
-

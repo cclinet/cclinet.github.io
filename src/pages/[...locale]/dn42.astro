@@ -29,39 +29,39 @@ const properties = [
 <BaseLayout description={t.pages.dn42.description} title={t.pages.dn42.title}>
   <div class="-mx-4 overflow-x-auto sm:mx-0">
     <table class="min-w-full divide-y divide-zinc-200 sm:rounded-lg sm:border sm:border-zinc-200">
-    <thead>
-      <tr>
-        <th
-          class="px-6 py-3 text-start text-xs font-medium text-zinc-500 uppercase"
-          scope="col"
-        >
-          {t.pages.dn42.property}
-        </th>
-        <th
-          class="px-6 py-3 text-end text-xs font-medium text-zinc-500 uppercase"
-          scope="col"
-        >
-          {t.pages.dn42.value}
-        </th>
-      </tr>
-    </thead>
-    <tbody class="divide-y divide-zinc-200">
-      {properties.map(({ key, value }) => (
-        <tr class="hover:bg-zinc-100/70">
-          <td class="px-6 py-4 text-sm font-medium text-zinc-800">{key}</td>
-          <td class="px-6 py-4 text-end text-sm font-medium">
-            <button
-              class="dn42-copy-btn cursor-copy rounded px-1.5 py-0.5 text-end font-mono text-zinc-900 transition-colors hover:bg-zinc-200/70 data-[copied=true]:text-emerald-600"
-              data-copy-value={value}
-              type="button"
-            >
-              {value}
-            </button>
-          </td>
+      <thead>
+        <tr>
+          <th
+            class="px-6 py-3 text-start text-xs font-medium text-zinc-500 uppercase"
+            scope="col"
+          >
+            {t.pages.dn42.property}
+          </th>
+          <th
+            class="px-6 py-3 text-end text-xs font-medium text-zinc-500 uppercase"
+            scope="col"
+          >
+            {t.pages.dn42.value}
+          </th>
         </tr>
-      ))}
-    </tbody>
-  </table>
+      </thead>
+      <tbody class="divide-y divide-zinc-200">
+        {properties.map(({ key, value }) => (
+          <tr class="hover:bg-zinc-100/70">
+            <td class="px-6 py-4 text-sm font-medium text-zinc-800">{key}</td>
+            <td class="px-6 py-4 text-end text-sm font-medium">
+              <button
+                class="dn42-copy-btn cursor-copy rounded px-1.5 py-0.5 text-end font-mono text-zinc-900 transition-colors hover:bg-zinc-200/70 data-[copied=true]:text-emerald-600"
+                data-copy-value={value}
+                type="button"
+              >
+                {value}
+              </button>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
   </div>
 
   <script>
