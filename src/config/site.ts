@@ -69,8 +69,8 @@ export const SITE_TECH_STACK = [
     description: "Mathematical Formulas",
   },
   {
-    link: "https://unifiedjs.com",
-    name: "unifiedjs",
+    link: "https://satteri.bruits.org",
+    name: "Sätteri",
     description: "Markdown Rendering",
   },
   {

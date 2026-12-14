@@ -1,13 +1,13 @@
-import expressiveCode from "astro-expressive-code";
 import { defineConfig, svgoOptimizer } from "astro/config";
 
-import { unified } from "@astrojs/markdown-remark";
+import { napiImageService } from "@astrojs/image-napi";
+import { satteri } from "@astrojs/markdown-satteri";
 import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
 import { pluginLineNumbers } from "@expressive-code/plugin-line-numbers";
 import tailwindcss from "@tailwindcss/vite";
-import rehypeKatex from "rehype-katex";
-import remarkMath from "remark-math";
+import expressiveCode from "satteri-expressive-code";
+import { satteriKatex } from "satteri-katex";
 
 import { defaultLocale, locales } from "./src/i18n/config.ts";
 
@@ -21,12 +21,6 @@ export default defineConfig({
     plugins: [tailwindcss()],
   },
   integrations: [
-    expressiveCode({
-      defaultProps: { wrap: true },
-      themes: ["catppuccin-latte"],
-      emitExternalStylesheet: true,
-      plugins: [pluginLineNumbers()],
-    }),
     mdx(),
     sitemap({
       i18n: {
@@ -39,13 +33,25 @@ export default defineConfig({
     }),
   ],
   markdown: {
-    processor: unified({
-      syntaxHighlight: false,
-      remarkPlugins: [remarkMath],
-      rehypePlugins: [[rehypeKatex, { output: "htmlAndMathml" }]],
+    processor: satteri({
+      features: {
+        directive: true,
+        math: true,
+        headingAttributes: true,
+      },
+      mdastPlugins: [satteriKatex()],
+      hastPlugins: [
+        expressiveCode({
+          defaultProps: { wrap: true },
+          themes: ["catppuccin-latte"],
+          emitExternalStylesheet: true,
+          plugins: [pluginLineNumbers()],
+        }),
+      ],
     }),
   },
   image: {
+    service: napiImageService(),
     responsiveImages: true,
     layout: "constrained",
     dangerouslyProcessSVG: true,
