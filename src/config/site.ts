@@ -85,8 +85,8 @@ export const CONTACT_ITEMS = [
   { label: "Email", value: "me@cclin.org", href: "mailto:me@cclin.org" },
   {
     label: "Guestbook",
-    value: "https://github.com/cclinet/cclinet.github.io/issues",
-    href: "https://github.com/cclinet/cclinet.github.io/issues",
+    value: "https://github.com/cclinet/cclinet.github.io/discussions",
+    href: "https://github.com/cclinet/cclinet.github.io/discussions",
   },
 ] as const;
 
@@ -113,4 +113,18 @@ export const DN42_NODE = {
   ipv6LinkLocal: "fe80::66",
   endpointHost: "dn42-tokyo.cclin.top",
   publicKey: "0pUh1kUfiaw8Zwnej/Yi4nHd2nEobIFy5kGpwROwGHw=",
+} as const;
+
+export const GISCUS_CONFIG = {
+  repo: "cclinet/cclinet.github.io",
+  repoId: "R_kgDOLLcf9A",
+  category: "Comments",
+  categoryId: "DIC_kwDOLLcf9M4DOKTk",
+  mapping: "pathname",
+  strict: "1",
+  reactionsEnabled: "1",
+  emitMetadata: "0",
+  inputPosition: "top",
+  theme: "light",
+  loading: "lazy",
 } as const;

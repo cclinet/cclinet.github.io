@@ -1,6 +1,7 @@
 ---
 import type { GetStaticPaths } from "astro";
 
+import Comments from "@/components/blog/Comments.astro";
 import { FRIEND_LINKS } from "@/config/site";
 import { getMessages } from "@/i18n/messages";
 import { getLocaleStaticPaths } from "@/i18n/utils";
@@ -44,4 +45,6 @@ const t = getMessages(locale);
       </a>
     ))}
   </div>
+
+  <Comments locale={locale} />
 </BaseLayout>

@@ -1,6 +1,7 @@
 ---
 import type { CollectionEntry } from "astro:content";
 
+import Comments from "@/components/blog/Comments.astro";
 import FormattedDate from "@/components/blog/FormattedDate.astro";
 import FooterLicense from "@/components/layout/FooterLicense.astro";
 import { getTagSlug } from "@/config/content";
@@ -49,5 +50,6 @@ const t = getMessages(locale);
     </div>
 
     <FooterLicense />
+    <Comments locale={locale} />
   </article>
 </BaseLayout>
