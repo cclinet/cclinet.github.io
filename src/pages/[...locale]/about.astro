@@ -1,5 +1,6 @@
 ---
 import type { GetStaticPaths } from "astro";
+import { getEntry, render } from "astro:content";
 
 import { CONTACT_ITEMS, SITE_LINKS, SITE_TECH_STACK } from "@/config/site";
 import { getMessages } from "@/i18n/messages";
@@ -11,75 +12,117 @@ export const getStaticPaths = (() =>
 
 const { locale } = Astro.props;
 const t = getMessages(locale);
+const entry = await getEntry("about", locale);
+
+if (!entry) {
+  throw new Error(`Missing about content for locale: ${locale}`);
+}
+
+const { Content } = await render(entry);
 ---
 
 <BaseLayout description={t.pages.about.description} title={t.pages.about.title}>
-  <article class="leading-relaxed">
-    <h2 class="mb-4 text-2xl">{t.pages.about.introductionHeading}</h2>
-    <p>{t.pages.about.introduction}</p>
-  </article>
-  <hr class="my-8 border-zinc-200" />
-  <h2 class="mb-4 text-2xl">{t.pages.about.siteHeading}</h2>
-  <section>
-    <h3 class="mt-2 text-xl">{t.pages.about.stackHeading}</h3>
-    <ul>
-      {SITE_TECH_STACK.map(({ link, name, description }) => (
-        <li class="underline">
-          <a href={link} rel="noopener noreferrer" target="_blank">
-            {name} - {description}
-          </a>
-        </li>
-      ))}
-    </ul>
-  </section>
-  <div class="mt-4">
-    <p>
-      {t.pages.about.sourceCodeLead}{" "}
-      <a
-        class="underline"
-        href={SITE_LINKS.repository.href}
-        rel="noopener noreferrer"
-        target="_blank"
-      >
-        {SITE_LINKS.repository.label}
-      </a>
-      .
-    </p>
-    <p>
-      {t.pages.about.deploymentLead}{" "}
-      <a
-        class="underline"
-        href={SITE_LINKS.deployment.href}
-        rel="noopener noreferrer"
-        target="_blank"
-      >
-        {SITE_LINKS.deployment.label}
-      </a>
-      .
-    </p>
+  <div class="mx-auto max-w-3xl space-y-10">
+    <section>
+      <h1 class="text-3xl font-bold tracking-tight text-zinc-900">
+        {entry.data.heading}
+      </h1>
+      <div class="prose mt-5 max-w-none leading-8 prose-zinc prose-a:text-blue-600 prose-a:decoration-blue-200 prose-a:underline-offset-4 hover:prose-a:decoration-blue-600">
+        <Content />
+      </div>
+    </section>
 
-    <hr class="my-8 border-zinc-200" />
-    <h2 class="mb-4 text-2xl">{t.pages.about.contactHeading}</h2>
-    <ul class="pb-6">
-      {CONTACT_ITEMS.map((item) => (
-        <li>
-          {item.label}:{" "}
-          {"href" in item ? (
+    <section class="border-t border-zinc-200/80 pt-8">
+      <h2 class="text-2xl font-bold tracking-tight text-zinc-900">
+        {t.pages.about.siteHeading}
+      </h2>
+
+      <h3 class="mt-5 text-sm font-semibold tracking-wider text-zinc-500 uppercase">
+        {t.pages.about.stackHeading}
+      </h3>
+      <ul class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+        {SITE_TECH_STACK.map(({ link, name, description }) => (
+          <li>
             <a
-              class="underline"
-              href={item.href}
-              rel={
-                item.href.startsWith("http") ? "noopener noreferrer" : undefined
-              }
-              target={item.href.startsWith("http") ? "_blank" : undefined}
+              class="group flex items-center justify-between rounded-2xl border border-zinc-200/90 bg-white px-4 py-3.5 transition duration-200 hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md hover:shadow-zinc-200/60"
+              href={link}
+              rel="noopener noreferrer"
+              target="_blank"
             >
-              {item.value}
+              <div>
+                <div class="font-semibold text-zinc-900 transition-colors group-hover:text-blue-600">
+                  {name}
+                </div>
+                <div class="mt-0.5 text-sm text-zinc-500">{description}</div>
+              </div>
+              <span
+                aria-hidden="true"
+                class="text-sm text-zinc-400 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-blue-500"
+              >
+                ↗
+              </span>
             </a>
-          ) : (
-            item.value
-          )}
-        </li>
-      ))}
-    </ul>
+          </li>
+        ))}
+      </ul>
+
+      <div class="mt-5 flex flex-col gap-1.5 text-sm text-zinc-600">
+        <p>
+          {t.pages.about.sourceCodeLead}{" "}
+          <a
+            class="font-medium text-zinc-900 underline decoration-zinc-300 underline-offset-4 transition-colors hover:text-blue-600 hover:decoration-blue-400"
+            href={SITE_LINKS.repository.href}
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            {SITE_LINKS.repository.label}
+          </a>
+          .
+        </p>
+        <p>
+          {t.pages.about.deploymentLead}{" "}
+          <a
+            class="font-medium text-zinc-900 underline decoration-zinc-300 underline-offset-4 transition-colors hover:text-blue-600 hover:decoration-blue-400"
+            href={SITE_LINKS.deployment.href}
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            {SITE_LINKS.deployment.label}
+          </a>
+          .
+        </p>
+      </div>
+    </section>
+
+    <section class="border-t border-zinc-200/80 pt-8">
+      <h2 class="text-2xl font-bold tracking-tight text-zinc-900">
+        {t.pages.about.contactHeading}
+      </h2>
+      <ul class="mt-4 divide-y divide-zinc-200/80 overflow-hidden rounded-2xl border border-zinc-200/90 bg-white">
+        {CONTACT_ITEMS.map((item) => (
+          <li class="flex flex-col gap-1 px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between">
+            <span class="text-sm font-medium text-zinc-500">{item.label}</span>
+            {"href" in item ? (
+              <a
+                class="truncate font-mono text-sm text-zinc-900 underline decoration-zinc-300 underline-offset-4 transition-colors hover:text-blue-600 hover:decoration-blue-400"
+                href={item.href}
+                rel={
+                  item.href.startsWith("http")
+                    ? "noopener noreferrer"
+                    : undefined
+                }
+                target={item.href.startsWith("http") ? "_blank" : undefined}
+              >
+                {item.value}
+              </a>
+            ) : (
+              <span class="truncate font-mono text-sm text-zinc-900">
+                {item.value}
+              </span>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
   </div>
 </BaseLayout>

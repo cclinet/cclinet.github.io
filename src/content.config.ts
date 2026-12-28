@@ -20,4 +20,11 @@ const blog = defineCollection({
   schema: blogSchema,
 });
 
-export const collections = { blog };
+const about = defineCollection({
+  loader: glob({ pattern: "*.md", base: "./src/data/about" }),
+  schema: z.object({
+    heading: z.string(),
+  }),
+});
+
+export const collections = { blog, about };
