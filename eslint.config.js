@@ -3,7 +3,7 @@ import eslintPluginAstro from "eslint-plugin-astro";
 import { defineConfig, globalIgnores } from "eslint/config";
 
 export default defineConfig([
-  globalIgnores([".astro/**", "dist/**", "node_modules/**"]),
+  globalIgnores([".astro/**", ".agents/**", "dist/**", "node_modules/**"]),
   ...eslintPluginAstro.configs.recommended,
   {
     files: ["**/*.{ts,mts,cts}"],

@@ -4,6 +4,9 @@ dist/
 .astro/
 # cloudflare wrangler
 .wrangler/
+# local agent skills
+.agents/
+skills-lock.json
 
 # dependencies
 node_modules/
