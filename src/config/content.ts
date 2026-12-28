@@ -9,7 +9,6 @@ export const ALLOWED_TAGS = [
   "Distributed Systems",
   "Recommendation System",
   "Nanobind",
-  "Agent",
   "Math",
 ] as const;
 
@@ -26,7 +25,6 @@ export const TAG_SLUGS = {
   "Distributed Systems": "distributed-systems",
   "Recommendation System": "recommendation-system",
   Nanobind: "nanobind",
-  Agent: "agent",
   Math: "math",
 } as const satisfies Record<BlogTag, string>;
 
