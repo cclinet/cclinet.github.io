@@ -1,6 +1,10 @@
 import { type CollectionEntry, getCollection } from "astro:content";
 
-import type { BlogSection, BlogTag } from "@/config/content";
+import {
+  BLOG_SECTIONS,
+  type BlogSection,
+  type BlogTag,
+} from "@/config/content";
 import type { Locale } from "@/i18n/config";
 import { isLocale } from "@/i18n/utils";
 
@@ -46,6 +50,22 @@ export async function getPostsBySection(
 ): Promise<BlogPost[]> {
   const posts = await getBlogPosts(locale);
   return posts.filter((post) => post.data.section === section);
+}
+
+export async function getActiveSections(
+  locale: Locale,
+): Promise<BlogSection[]> {
+  const posts = await getBlogPosts(locale);
+  const sections = new Set(posts.map((post) => post.data.section));
+  return BLOG_SECTIONS.filter((section) => sections.has(section));
+}
+
+export async function hasSectionPosts(
+  locale: Locale,
+  section: BlogSection,
+): Promise<boolean> {
+  const posts = await getPostsBySection(locale, section);
+  return posts.length > 0;
 }
 
 export async function getPostsByYear(locale: Locale) {

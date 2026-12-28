@@ -2,9 +2,8 @@
 title: "我陷入了政治性抑郁"
 description: "自我救赎之路"
 pubDate: "2025-07-08"
-section: personal
+section: essays
 updatedDate: "2025-07-08"
-tags: ["Personal"]
 ---
 
 最近情绪很不好，仔细分析了下，自己应该是又掉入了政治性抑郁的漩涡。

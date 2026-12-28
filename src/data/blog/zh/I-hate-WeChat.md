@@ -2,10 +2,9 @@
 title: 我恨微信
 description: "马化腾的骑着驴去上班，别人问他：你怎么骑着驴啊？他说：我的马没了！"
 pubDate: "2025-05-30"
-section: personal
+section: essays
 updatedDate: "2025-05-30"
 draft: false
-tags: ["Personal"]
 ---
 
 24号中午 12:45，我正躺在床上开心的刷着迷雾大陆，突然收到一条微信通知，因为违反相关政策，我的群聊和朋友圈已经被封禁。我以为封禁是只能看不能说，没想到群聊连看都看不了。

@@ -9,7 +9,6 @@ export const ALLOWED_TAGS = [
   "Distributed Systems",
   "Recommendation System",
   "Nanobind",
-  "Personal",
   "Agent",
   "Math",
 ] as const;
@@ -27,7 +26,6 @@ export const TAG_SLUGS = {
   "Distributed Systems": "distributed-systems",
   "Recommendation System": "recommendation-system",
   Nanobind: "nanobind",
-  Personal: "personal",
   Agent: "agent",
   Math: "math",
 } as const satisfies Record<BlogTag, string>;
@@ -36,5 +34,9 @@ export function getTagSlug(tag: BlogTag): string {
   return TAG_SLUGS[tag];
 }
 
-export const BLOG_SECTIONS = ["tech", "personal"] as const;
+export const BLOG_SECTIONS = ["tech", "essays", "tales"] as const;
 export type BlogSection = (typeof BLOG_SECTIONS)[number];
+
+export function isBlogSection(value: string): value is BlogSection {
+  return (BLOG_SECTIONS as readonly string[]).includes(value);
+}

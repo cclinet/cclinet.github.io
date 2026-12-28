@@ -1,30 +1,47 @@
+import type { BlogSection } from "@/config/content";
+
+export interface NavigationItem {
+  label:
+    | "home"
+    | "tech"
+    | "essays"
+    | "tales"
+    | "tags"
+    | "archives"
+    | "friends"
+    | "aboutMe";
+  href: string;
+  section?: BlogSection;
+}
+
 export const NAVIGATION_GROUPS = [
   {
     label: "primary",
     items: [
       { label: "home", href: "/" },
-      { label: "tech", href: "/posts/tech" },
-    ],
+      { label: "tech", href: "/posts/tech", section: "tech" },
+      { label: "essays", href: "/posts/essays", section: "essays" },
+      { label: "tales", href: "/posts/tales", section: "tales" },
+    ] satisfies NavigationItem[],
   },
   {
     label: "explore",
     items: [
       { label: "tags", href: "/tags" },
       { label: "archives", href: "/archives" },
-    ],
+    ] satisfies NavigationItem[],
   },
   {
     label: "about",
     items: [
       { label: "friends", href: "/portal" },
       { label: "aboutMe", href: "/about" },
-    ],
+    ] satisfies NavigationItem[],
   },
 ] as const;
 
 export type NavigationGroupKey = (typeof NAVIGATION_GROUPS)[number]["label"];
-export type NavigationItemKey =
-  (typeof NAVIGATION_GROUPS)[number]["items"][number]["label"];
+export type NavigationItemKey = NavigationItem["label"];
 
 export const SOCIAL_LINKS = [
   { id: "rss", href: "/rss.xml", external: false },

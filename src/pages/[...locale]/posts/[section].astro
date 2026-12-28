@@ -1,0 +1,45 @@
+---
+import type { GetStaticPaths } from "astro";
+
+import PostCollectionSection from "@/components/blog/PostCollectionSection.astro";
+import { locales } from "@/i18n/config";
+import { getMessages } from "@/i18n/messages";
+import { getLocalePath } from "@/i18n/utils";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { getActiveSections, getPostsBySection } from "@/lib/content";
+
+export const getStaticPaths = (async () => {
+  const localizedPaths = await Promise.all(
+    locales.map(async (locale) => {
+      const sections = await getActiveSections(locale);
+      return Promise.all(
+        sections.map(async (section) => ({
+          params: { locale: getLocalePath(locale), section },
+          props: {
+            locale,
+            section,
+            posts: await getPostsBySection(locale, section),
+          },
+        })),
+      );
+    }),
+  );
+
+  return localizedPaths.flat();
+}) satisfies GetStaticPaths;
+
+const { locale, section, posts } = Astro.props;
+const t = getMessages(locale);
+const sectionMeta = t.pages.sections[section];
+---
+
+<BaseLayout
+  description={sectionMeta.description}
+  title={`${sectionMeta.title} - ${t.site.title}`}
+>
+  <PostCollectionSection
+    introduction={sectionMeta.introduction}
+    {posts}
+    title={sectionMeta.title}
+  />
+</BaseLayout>

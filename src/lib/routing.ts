@@ -1,7 +1,7 @@
-import { getTagSlug } from "@/config/content";
+import { getTagSlug, isBlogSection } from "@/config/content";
 import { type Locale, defaultLocale, locales } from "@/i18n/config";
 import { getLocalizedPath, stripLocalePrefix } from "@/i18n/utils";
-import { getPostsByTag, hasBlogPost } from "@/lib/content";
+import { getPostsByTag, hasBlogPost, hasSectionPosts } from "@/lib/content";
 
 export const LOCALE_TAGS = {
   zh: "zh-CN",
@@ -37,7 +37,15 @@ export async function resolveLocalizedRoute(
   }
 
   const postMatch = normalizedPath.match(/^\/posts\/(.+)$/);
-  if (postMatch?.[1] && postMatch[1] !== "tech") {
+  if (postMatch?.[1]) {
+    if (isBlogSection(postMatch[1])) {
+      const exists = await hasSectionPosts(targetLocale, postMatch[1]);
+      return {
+        href: getLocalizedPath(targetLocale, exists ? pathWithoutLocale : "/"),
+        isExactMatch: exists,
+      };
+    }
+
     const exists = await hasBlogPost(targetLocale, postMatch[1]);
     return {
       href: getLocalizedPath(targetLocale, exists ? pathWithoutLocale : "/"),

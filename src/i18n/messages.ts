@@ -1,3 +1,4 @@
+import type { BlogSection } from "@/config/content";
 import type { NavigationGroupKey, NavigationItemKey } from "@/config/site";
 import type { Locale } from "@/i18n/config";
 
@@ -18,7 +19,10 @@ interface Messages {
   };
   pages: {
     archives: { title: string; description: string };
-    tech: { title: string; description: string; introduction: string };
+    sections: Record<
+      BlogSection,
+      { title: string; description: string; introduction: string }
+    >;
     tags: { title: string; description: string };
     about: {
       title: string;
@@ -60,6 +64,8 @@ export const messages = {
       items: {
         home: "首页",
         tech: "技术专栏",
+        essays: "随笔",
+        tales: "奇谈",
         tags: "标签墙",
         archives: "归档",
         friends: "朋友",
@@ -74,10 +80,22 @@ export const messages = {
     },
     pages: {
       archives: { title: "归档", description: "文章归档" },
-      tech: {
-        title: "技术专栏",
-        description: "技术专栏文章",
-        introduction: "分享技术见解与开发经验。",
+      sections: {
+        tech: {
+          title: "技术专栏",
+          description: "技术专栏文章",
+          introduction: "分享技术见解与开发经验。",
+        },
+        essays: {
+          title: "随笔",
+          description: "个人随笔与思考",
+          introduction: "生活记录、阶段复盘与个人思考。",
+        },
+        tales: {
+          title: "奇谈",
+          description: "短篇故事与奇谈",
+          introduction: "虚构短篇、金融魔幻与脑洞故事。",
+        },
       },
       tags: { title: "标签", description: "文章标签" },
       about: {
@@ -121,6 +139,8 @@ export const messages = {
       items: {
         home: "Home",
         tech: "Technology",
+        essays: "Essays",
+        tales: "Tales",
         tags: "Tags",
         archives: "Archives",
         friends: "Friends",
@@ -135,10 +155,22 @@ export const messages = {
     },
     pages: {
       archives: { title: "Archives", description: "Article archives" },
-      tech: {
-        title: "Technology",
-        description: "Technical articles",
-        introduction: "Notes and perspectives on software and engineering.",
+      sections: {
+        tech: {
+          title: "Technology",
+          description: "Technical articles",
+          introduction: "Notes and perspectives on software and engineering.",
+        },
+        essays: {
+          title: "Essays",
+          description: "Personal essays and reflections",
+          introduction: "Personal notes, reflections, and essays.",
+        },
+        tales: {
+          title: "Tales",
+          description: "Short stories and tales",
+          introduction: "Short fiction, market satire, and whimsical tales.",
+        },
       },
       tags: { title: "Tags", description: "Article tags" },
       about: {
