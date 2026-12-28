@@ -21,12 +21,22 @@
 }
 
 .prose :where(blockquote) {
+  border-left-width: 3px;
+  border-left-color: var(--color-zinc-300);
+  background-color: color-mix(in oklab, var(--color-zinc-100) 60%, transparent);
+  border-radius: 0 0.75rem 0.75rem 0;
+  padding: 0.75rem 1.25rem;
   font-style: normal;
+  color: var(--color-zinc-700);
 }
 
 .prose :where(blockquote p:first-of-type)::before,
 .prose :where(blockquote p:last-of-type)::after {
   content: none;
+}
+
+.prose :where(img) {
+  border: 1px solid var(--color-zinc-200);
 }
 
 .prose .katex-display {

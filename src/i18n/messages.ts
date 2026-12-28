@@ -27,8 +27,6 @@ interface Messages {
     about: {
       title: string;
       description: string;
-      introductionHeading: string;
-      introduction: string;
       siteHeading: string;
       stackHeading: string;
       contactHeading: string;
@@ -63,7 +61,7 @@ export const messages = {
       groups: { primary: "核心内容", explore: "探索", about: "关于" },
       items: {
         home: "首页",
-        tech: "技术专栏",
+        tech: "技术",
         essays: "随笔",
         tales: "奇谈",
         tags: "标签墙",
@@ -82,8 +80,8 @@ export const messages = {
       archives: { title: "归档", description: "文章归档" },
       sections: {
         tech: {
-          title: "技术专栏",
-          description: "技术专栏文章",
+          title: "技术",
+          description: "技术文章",
           introduction: "分享技术见解与开发经验。",
         },
         essays: {
@@ -101,8 +99,6 @@ export const messages = {
       about: {
         title: "关于 CCLIN",
         description: "个人介绍",
-        introductionHeading: "个人介绍",
-        introduction: "我是 cclin，一名准备做量化开发的推荐算法工程师。",
         siteHeading: "关于本站",
         stackHeading: "技术栈",
         contactHeading: "联系我",
@@ -176,9 +172,6 @@ export const messages = {
       about: {
         title: "About CCLIN",
         description: "Personal introduction",
-        introductionHeading: "Introduction",
-        introduction:
-          "I'm cclin, a recommendation systems engineer transitioning into quantitative development.",
         siteHeading: "About This Site",
         stackHeading: "Tech Stack",
         contactHeading: "Contact Me",

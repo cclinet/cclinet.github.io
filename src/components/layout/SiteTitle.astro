@@ -4,17 +4,37 @@ import { getLocale, getLocalizedPath } from "@/i18n/utils";
 
 const locale = getLocale(Astro.currentLocale);
 const t = getMessages(locale);
+const isVertical = locale === "zh";
 ---
 
 <hgroup class="min-w-0 text-left lg:order-1 lg:cursor-pointer lg:items-start lg:border-l-2 lg:border-zinc-200 lg:pl-4">
   <a
-    class="flex min-w-0 flex-col lg:gap-3 lg:py-2 lg:[writing-mode:vertical-lr]"
+    class:list={[
+      "group flex min-w-0 flex-col",
+      isVertical
+        ? "lg:gap-3 lg:py-2 lg:[writing-mode:vertical-lr]"
+        : "lg:gap-2 lg:py-1",
+    ]}
     href={getLocalizedPath(locale, "/")}
   >
-    <div class="truncate text-3xl font-extrabold lg:text-4xl">
+    <div
+      class:list={[
+        "truncate text-2xl font-extrabold tracking-tight text-zinc-900 transition-colors group-hover:text-blue-600 sm:text-3xl",
+        isVertical
+          ? "lg:text-4xl lg:tracking-[0.12em]"
+          : "lg:text-3xl lg:tracking-tight",
+      ]}
+    >
       {t.site.title}
     </div>
-    <div class="hidden truncate text-sm font-semibold text-zinc-600 sm:block lg:text-xl lg:font-extrabold lg:text-zinc-700">
+    <div
+      class:list={[
+        "hidden text-sm font-medium text-zinc-500 sm:block",
+        isVertical
+          ? "truncate lg:text-lg lg:font-semibold lg:tracking-[0.1em] lg:text-zinc-600"
+          : "lg:text-sm lg:leading-relaxed lg:text-zinc-500",
+      ]}
+    >
       {t.site.description}
     </div>
   </a>
