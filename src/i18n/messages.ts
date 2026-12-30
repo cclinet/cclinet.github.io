@@ -42,15 +42,6 @@ interface Messages {
       endpointPlaceholder: string;
     };
     notFound: { title: string; description: string };
-    loveCoupon: {
-      title: string;
-      recipient: string;
-      benefit: string;
-      termsHeading: string;
-      terms: string;
-      expiryLabel: string;
-      expiry: string;
-    };
   };
 }
 
@@ -117,15 +108,6 @@ export const messages = {
         title: "404 - 页面找不到了！",
         description: "我们努力寻找，但没有结果。",
       },
-      loveCoupon: {
-        title: "心愿兑换券",
-        recipient: "送给我美丽的老婆",
-        benefit: "实现你的一个愿望",
-        termsHeading: "使用条款：",
-        terms: "完全没有",
-        expiryLabel: "过期时间：",
-        expiry: "永不♾️",
-      },
     },
   },
   en: {
@@ -189,15 +171,6 @@ export const messages = {
       notFound: {
         title: "404 - The page can't be found!",
         description: "We searched hard, but no luck.",
-      },
-      loveCoupon: {
-        title: "Wish Coupon",
-        recipient: "For my beautiful wife",
-        benefit: "Redeem one wish",
-        termsHeading: "Terms:",
-        terms: "None at all",
-        expiryLabel: "Expires:",
-        expiry: "Never ♾️",
       },
     },
   },

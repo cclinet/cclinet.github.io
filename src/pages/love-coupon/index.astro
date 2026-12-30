@@ -1,0 +1,1107 @@
+---
+import "@/styles/global.css";
+
+const coupon = {
+  title: "心愿兑换券",
+  badge: "VIP 专属",
+  recipient: "送给我美丽的老婆",
+  benefit: "实现你的一个愿望",
+  termsHeading: "使用条款：",
+  terms: "完全没有",
+  expiryLabel: "过期时间：",
+  expiry: "永不♾️",
+  scratchHint: "手指轻轻刮开 ✨",
+  revealButton: "直接刮开",
+  wishLabel: "写下此刻想兑换的心愿",
+  wishPlaceholder: "比如：今晚做我最爱的菜，或者放风半天…",
+  wishPresets: ["奶茶自由", "按摩 30 分钟", "主厨点菜", "放风半天"],
+  redeemButton: "盖章核销",
+  stampText: "已核销",
+  redeemedAtLabel: "生效于",
+  saveReceipt: "生成回执截图",
+  shareReceipt: "分享 / 存相册",
+  downloadReceipt: "下载图片",
+  previewHint: "手机端也可长按图片保存或转发",
+  closePreview: "关闭",
+  resetButton: "再许一个愿望",
+  receiptDefaultWish: "随时生效的一个神秘愿望",
+} as const;
+
+const couponNumber = "No. 5201314";
+---
+
+<!doctype html>
+<html class="overflow-x-clip" lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width,initial-scale=1" name="viewport" />
+    <link href="/favicon.svg" rel="icon" type="image/svg+xml" />
+    <title>{coupon.title}</title>
+    <meta content={coupon.recipient} name="description" />
+    <meta content={coupon.title} property="og:title" />
+    <meta content={coupon.recipient} property="og:description" />
+  </head>
+  <body class="min-h-dvh overflow-x-clip bg-gradient-to-br from-rose-50 via-pink-50/70 to-amber-50/70 text-zinc-800 antialiased selection:bg-rose-200 selection:text-rose-900">
+    <main
+      class="relative flex min-h-dvh w-full flex-col items-center justify-center px-4 py-4 sm:px-6 sm:py-10"
+      data-badge={coupon.badge}
+      data-benefit={coupon.benefit}
+      data-coupon-number={couponNumber}
+      data-expiry={coupon.expiry}
+      data-expiry-label={coupon.expiryLabel}
+      data-receipt-default-wish={coupon.receiptDefaultWish}
+      data-recipient={coupon.recipient}
+      data-redeemed-at-label={coupon.redeemedAtLabel}
+      data-scratch-hint={coupon.scratchHint}
+      data-share-receipt={coupon.shareReceipt}
+      data-download-receipt={coupon.downloadReceipt}
+      data-stamp-text={coupon.stampText}
+      data-terms={coupon.terms}
+      data-terms-heading={coupon.termsHeading}
+      data-title={coupon.title}
+      id="coupon-app"
+    >
+      <!-- Ambient soft glow -->
+      <div
+        aria-hidden="true"
+        class="pointer-events-none fixed inset-0 overflow-hidden"
+      >
+        <div class="absolute -top-24 -left-24 size-72 rounded-full bg-rose-200/40 blur-3xl sm:size-96"></div>
+        <div class="absolute -right-24 -bottom-24 size-72 rounded-full bg-amber-200/40 blur-3xl sm:size-96"></div>
+      </div>
+
+      <!-- Ticket container -->
+      <article class="relative w-full max-w-md overflow-hidden rounded-3xl border border-rose-200/80 bg-white/95 shadow-xl shadow-rose-200/50 backdrop-blur-sm">
+        <!-- Top section -->
+        <div class="relative px-5 pt-5 pb-4 sm:px-7 sm:pt-8 sm:pb-6">
+          <div class="flex items-center justify-between gap-2">
+            <span class="inline-flex items-center gap-1 rounded-full bg-rose-100/90 px-3 py-1 text-xs font-semibold tracking-wider text-rose-600">
+              <span aria-hidden="true">✦</span>
+              {coupon.badge}
+            </span>
+            <button
+              aria-label="Send hearts"
+              class="group inline-flex size-9 cursor-pointer items-center justify-center rounded-full bg-rose-50 text-lg text-rose-400 transition-transform active:scale-90 sm:hover:bg-rose-100 sm:hover:text-rose-500"
+              data-heart-trigger
+              type="button"
+            >
+              <span class="transition-transform group-hover:scale-110">♥</span>
+            </button>
+          </div>
+
+          <div class="mt-4 text-center">
+            <p class="text-sm font-medium tracking-wide text-rose-400">
+              {coupon.recipient}
+            </p>
+            <h1 class="mt-1 text-3xl font-bold tracking-tight text-rose-500 sm:text-4xl">
+              {coupon.title}
+            </h1>
+          </div>
+
+          <!-- Scratch-off benefit card -->
+          <div class="mt-4 sm:mt-5">
+            <div
+              class="relative overflow-hidden rounded-2xl border-2 border-dashed border-rose-200 bg-gradient-to-r from-rose-400 via-pink-400 to-rose-400 px-4 py-5 text-center shadow-inner sm:py-7"
+              id="scratch-container"
+            >
+              <p class="text-xl font-bold tracking-wide text-white drop-shadow-xs select-none sm:text-2xl">
+                {coupon.benefit}
+              </p>
+
+              <!-- Scratch foil canvas -->
+              <canvas
+                aria-label={coupon.scratchHint}
+                class="absolute inset-0 h-full w-full cursor-grab touch-none transition-opacity duration-500 active:cursor-grabbing"
+                id="scratch-canvas"
+              ></canvas>
+            </div>
+
+            <div
+              class="mt-2 flex items-center justify-between px-1 text-xs text-rose-400"
+              id="scratch-controls"
+            >
+              <span>{coupon.scratchHint}</span>
+              <button
+                class="cursor-pointer font-medium text-rose-500 underline decoration-rose-300 underline-offset-2 transition-colors hover:text-rose-600"
+                id="reveal-btn"
+                type="button"
+              >
+                {coupon.revealButton}
+              </button>
+            </div>
+          </div>
+
+          <!-- Vintage redeemed stamp -->
+          <div
+            aria-hidden="true"
+            class="pointer-events-none absolute right-5 bottom-4 hidden rotate-[-14deg] rounded-xl border-[3px] border-rose-500/85 bg-white/80 px-3 py-1 text-center text-rose-500 shadow-xs backdrop-blur-[1px] sm:right-7"
+            id="redeem-stamp"
+          >
+            <div class="text-base font-black tracking-[0.2em] uppercase sm:text-lg">
+              {coupon.stampText}
+            </div>
+            <div
+              class="text-[10px] font-semibold tracking-wider text-rose-400"
+              id="stamp-date"
+            ></div>
+          </div>
+        </div>
+
+        <!-- Ticket perforation divider with side notches -->
+        <div
+          aria-hidden="true"
+          class="relative flex items-center justify-between"
+        >
+          <div class="-ml-3 size-6 rounded-full border-r border-rose-200/80 bg-rose-50 shadow-inner"></div>
+          <div class="mx-2 flex-1 border-t-2 border-dashed border-rose-200/90"></div>
+          <div class="-mr-3 size-6 rounded-full border-l border-rose-200/80 bg-amber-50/90 shadow-inner"></div>
+        </div>
+
+        <!-- Bottom section: terms + interactive wish & redemption -->
+        <div class="px-5 pt-4 pb-5 sm:px-7 sm:pt-6 sm:pb-7">
+          <!-- Interactive wish & redeem panel (revealed after scratching) -->
+          <section class="mb-5 hidden" id="wish-panel">
+            <div id="wish-form">
+              <label
+                class="block text-xs font-semibold tracking-wide text-zinc-500"
+                for="wish-input"
+              >
+                {coupon.wishLabel}
+              </label>
+
+              <!-- Quick wish presets -->
+              <div class="mt-2 flex flex-wrap gap-1.5">
+                {coupon.wishPresets.map((preset) => (
+                  <button
+                    class="cursor-pointer rounded-full border border-rose-200 bg-rose-50/70 px-3 py-1 text-xs font-medium text-rose-600 transition-colors hover:bg-rose-100 active:scale-95"
+                    data-wish-preset={preset}
+                    type="button"
+                  >
+                    {preset}
+                  </button>
+                ))}
+              </div>
+
+              <input
+                autocomplete="off"
+                class="mt-3 w-full rounded-xl border border-rose-200 bg-rose-50/30 px-3.5 py-2.5 text-base text-zinc-800 placeholder:text-zinc-400 focus:border-rose-400 focus:bg-white focus:ring-2 focus:ring-rose-200 focus:outline-none sm:text-sm"
+                id="wish-input"
+                maxlength="60"
+                placeholder={coupon.wishPlaceholder}
+                type="text"
+              />
+
+              <button
+                class="mt-3 w-full cursor-pointer rounded-xl bg-gradient-to-r from-rose-500 to-pink-500 px-4 py-3 text-sm font-semibold text-white shadow-md shadow-rose-200 transition-all hover:from-rose-600 hover:to-pink-600 active:scale-[0.98]"
+                id="redeem-btn"
+                type="button"
+              >
+                {coupon.redeemButton}
+              </button>
+            </div>
+
+            <!-- Redeemed summary -->
+            <div
+              class="hidden rounded-2xl border border-rose-100 bg-rose-50/60 p-4 text-center"
+              id="redeemed-summary"
+            >
+              <p
+                class="text-sm font-semibold text-rose-600"
+                id="saved-wish"
+              ></p>
+              <p class="mt-1 text-xs text-zinc-500" id="saved-time"></p>
+              <div class="mt-3 flex flex-col gap-2 sm:flex-row">
+                <button
+                  class="flex-1 cursor-pointer rounded-xl bg-rose-500 px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-rose-600 active:scale-[0.98]"
+                  id="save-receipt-btn"
+                  type="button"
+                >
+                  {coupon.saveReceipt}
+                </button>
+                <button
+                  class="cursor-pointer rounded-xl border border-rose-200 bg-white px-4 py-2.5 text-xs font-medium text-rose-500 transition-colors hover:bg-rose-50 active:scale-[0.98]"
+                  id="reset-btn"
+                  type="button"
+                >
+                  {coupon.resetButton}
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Terms & metadata -->
+          <div class="rounded-2xl bg-amber-50/70 px-4 py-3 text-center text-sm">
+            <span class="font-semibold text-amber-600">
+              {coupon.termsHeading}
+            </span>
+            <span class="text-zinc-700">{coupon.terms}</span>
+          </div>
+
+          <footer class="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-400">
+            <span>
+              {coupon.expiryLabel}
+              <strong class="font-medium text-zinc-500">{coupon.expiry}</strong>
+            </span>
+            <button
+              class="cursor-pointer font-mono tracking-wider text-zinc-400 transition-colors hover:text-rose-400"
+              data-heart-trigger
+              type="button"
+            >
+              {couponNumber}
+            </button>
+          </footer>
+        </div>
+      </article>
+    </main>
+
+    <!-- Receipt image preview modal -->
+    <div
+      aria-modal="true"
+      class="fixed inset-0 z-40 hidden items-center justify-center bg-zinc-900/60 p-4 backdrop-blur-xs"
+      id="receipt-modal"
+      role="dialog"
+    >
+      <div class="flex max-h-[90dvh] w-full max-w-sm flex-col items-center rounded-3xl bg-white p-4 shadow-2xl">
+        <img
+          alt={coupon.title}
+          class="max-h-[64dvh] w-auto rounded-2xl border border-rose-100 object-contain shadow-sm"
+          id="receipt-preview-img"
+        />
+        <p class="mt-3 text-center text-xs text-zinc-500">
+          {coupon.previewHint}
+        </p>
+        <div class="mt-3 flex w-full gap-2">
+          <button
+            class="flex-1 cursor-pointer rounded-xl bg-rose-500 px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-rose-600 active:scale-[0.98]"
+            id="download-receipt-btn"
+            type="button"
+          >
+            {coupon.downloadReceipt}
+          </button>
+          <button
+            class="cursor-pointer rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-xs font-medium text-zinc-600 transition-colors hover:bg-zinc-50 active:scale-[0.98]"
+            id="close-modal-btn"
+            type="button"
+          >
+            {coupon.closePreview}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Floating particles layer -->
+    <div
+      aria-hidden="true"
+      class="pointer-events-none fixed inset-0 z-50 overflow-hidden"
+      id="particles-layer"
+    ></div>
+
+    <style>
+      @keyframes stamp-slam {
+        0% {
+          opacity: 0;
+          transform: scale(2.1) rotate(-22deg);
+        }
+        65% {
+          opacity: 1;
+          transform: scale(0.94) rotate(-13deg);
+        }
+        100% {
+          opacity: 1;
+          transform: scale(1) rotate(-14deg);
+        }
+      }
+
+      .animate-stamp {
+        animation: stamp-slam 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      }
+
+      @keyframes float-up {
+        0% {
+          opacity: 0;
+          transform: translate(0, 0) scale(0.6) rotate(0deg);
+        }
+        15% {
+          opacity: 1;
+        }
+        100% {
+          opacity: 0;
+          transform: translate(var(--dx, 0px), var(--dy, -140px))
+            scale(var(--s, 1.2)) rotate(var(--rot, 20deg));
+        }
+      }
+
+      .coupon-particle {
+        position: fixed;
+        pointer-events: none;
+        user-select: none;
+        will-change: transform, opacity;
+        animation: float-up var(--dur, 1.2s) cubic-bezier(0.16, 1, 0.3, 1)
+          forwards;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .animate-stamp,
+        .coupon-particle {
+          animation: none !important;
+        }
+      }
+    </style>
+
+    <script>
+      interface CouponState {
+        scratched: boolean;
+        redeemed: boolean;
+        wish: string;
+        redeemedAt: string;
+      }
+
+      const STORAGE_KEY = "love-coupon-state-v1";
+      const REVEAL_THRESHOLD = 0.42;
+
+      const app = document.getElementById("coupon-app");
+      const canvas = document.getElementById("scratch-canvas");
+      const scratchControls = document.getElementById("scratch-controls");
+      const revealBtn = document.getElementById("reveal-btn");
+      const wishPanel = document.getElementById("wish-panel");
+      const wishForm = document.getElementById("wish-form");
+      const wishInput = document.getElementById("wish-input");
+      const redeemBtn = document.getElementById("redeem-btn");
+      const redeemStamp = document.getElementById("redeem-stamp");
+      const stampDate = document.getElementById("stamp-date");
+      const redeemedSummary = document.getElementById("redeemed-summary");
+      const savedWishEl = document.getElementById("saved-wish");
+      const savedTimeEl = document.getElementById("saved-time");
+      const saveReceiptBtn = document.getElementById("save-receipt-btn");
+      const resetBtn = document.getElementById("reset-btn");
+      const receiptModal = document.getElementById("receipt-modal");
+      const receiptPreviewImg = document.getElementById("receipt-preview-img");
+      const downloadReceiptBtn = document.getElementById(
+        "download-receipt-btn",
+      );
+      const closeModalBtn = document.getElementById("close-modal-btn");
+      const particlesLayer = document.getElementById("particles-layer");
+
+      if (
+        app instanceof HTMLElement &&
+        canvas instanceof HTMLCanvasElement &&
+        scratchControls instanceof HTMLElement &&
+        revealBtn instanceof HTMLButtonElement &&
+        wishPanel instanceof HTMLElement &&
+        wishForm instanceof HTMLElement &&
+        wishInput instanceof HTMLInputElement &&
+        redeemBtn instanceof HTMLButtonElement &&
+        redeemStamp instanceof HTMLElement &&
+        stampDate instanceof HTMLElement &&
+        redeemedSummary instanceof HTMLElement &&
+        savedWishEl instanceof HTMLElement &&
+        savedTimeEl instanceof HTMLElement &&
+        saveReceiptBtn instanceof HTMLButtonElement &&
+        resetBtn instanceof HTMLButtonElement &&
+        receiptModal instanceof HTMLElement &&
+        receiptPreviewImg instanceof HTMLImageElement &&
+        downloadReceiptBtn instanceof HTMLButtonElement &&
+        closeModalBtn instanceof HTMLButtonElement &&
+        particlesLayer instanceof HTMLElement
+      ) {
+        const ctx = canvas.getContext("2d", { willReadFrequently: true });
+        const badgeText = app.dataset["badge"] ?? "";
+        const recipientText = app.dataset["recipient"] ?? "";
+        const titleText = app.dataset["title"] ?? "";
+        const benefitText = app.dataset["benefit"] ?? "";
+        const termsHeadingText = app.dataset["termsHeading"] ?? "";
+        const termsText = app.dataset["terms"] ?? "";
+        const expiryLabelText = app.dataset["expiryLabel"] ?? "";
+        const expiryText = app.dataset["expiry"] ?? "";
+        const stampLabelText = app.dataset["stampText"] ?? "";
+        const scratchHint = app.dataset["scratchHint"] ?? "";
+        const shareReceiptText = app.dataset["shareReceipt"] ?? "";
+        const downloadReceiptText = app.dataset["downloadReceipt"] ?? "";
+        const redeemedAtLabel = app.dataset["redeemedAtLabel"] ?? "";
+        const couponNumber = app.dataset["couponNumber"] ?? "No. 5201314";
+        const receiptDefaultWish = app.dataset["receiptDefaultWish"] ?? "";
+
+        const loadState = (): CouponState => {
+          try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (raw) {
+              const parsed: unknown = JSON.parse(raw);
+              if (parsed && typeof parsed === "object") {
+                const record = parsed as Record<string, unknown>;
+                return {
+                  scratched: record["scratched"] === true,
+                  redeemed: record["redeemed"] === true,
+                  wish:
+                    typeof record["wish"] === "string" ? record["wish"] : "",
+                  redeemedAt:
+                    typeof record["redeemedAt"] === "string"
+                      ? record["redeemedAt"]
+                      : "",
+                };
+              }
+            }
+          } catch {
+            // Ignore storage errors in private mode
+          }
+          return {
+            scratched: false,
+            redeemed: false,
+            wish: "",
+            redeemedAt: "",
+          };
+        };
+
+        const saveState = (next: CouponState): void => {
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+          } catch {
+            // Ignore storage errors
+          }
+        };
+
+        let state: CouponState = loadState();
+        let isDrawing = false;
+        let lastPoint: { x: number; y: number } | null = null;
+        let strokeCount = 0;
+
+        const prefersReducedMotion = (): boolean =>
+          window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        const spawnParticles = (
+          originX: number,
+          originY: number,
+          count: number,
+        ): void => {
+          if (prefersReducedMotion()) return;
+          const glyphs = ["♥", "✦", "✿", "♥", "♡"];
+          const colors = [
+            "#f43f5e",
+            "#fb7185",
+            "#f472b6",
+            "#fbbf24",
+            "#fda4af",
+          ];
+
+          for (let i = 0; i < count; i++) {
+            const el = document.createElement("span");
+            el.className = "coupon-particle";
+            el.textContent = glyphs[i % glyphs.length] ?? "♥";
+            el.style.left = `${originX}px`;
+            el.style.top = `${originY}px`;
+            el.style.color = colors[i % colors.length] ?? "#f43f5e";
+            el.style.fontSize = `${14 + Math.random() * 14}px`;
+
+            const angle = Math.random() * Math.PI * 2;
+            const distance = 60 + Math.random() * 120;
+            const dx = Math.cos(angle) * distance;
+            const dy = Math.sin(angle) * distance - 70;
+            const rot = (Math.random() - 0.5) * 90;
+            const dur = 0.85 + Math.random() * 0.6;
+
+            el.style.setProperty("--dx", `${dx.toFixed(1)}px`);
+            el.style.setProperty("--dy", `${dy.toFixed(1)}px`);
+            el.style.setProperty("--rot", `${rot.toFixed(1)}deg`);
+            el.style.setProperty(
+              "--s",
+              `${(0.8 + Math.random() * 0.7).toFixed(2)}`,
+            );
+            el.style.setProperty("--dur", `${dur.toFixed(2)}s`);
+
+            particlesLayer.appendChild(el);
+            window.setTimeout(() => el.remove(), dur * 1000 + 80);
+          }
+        };
+
+        const burstFromElement = (el: HTMLElement, count: number): void => {
+          const rect = el.getBoundingClientRect();
+          spawnParticles(
+            rect.left + rect.width / 2,
+            rect.top + rect.height / 2,
+            count,
+          );
+        };
+
+        const drawScratchFoil = (): void => {
+          if (!ctx) return;
+          const rect = canvas.getBoundingClientRect();
+          if (rect.width === 0 || rect.height === 0) return;
+
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.width = Math.round(rect.width * dpr);
+          canvas.height = Math.round(rect.height * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+          // Rose-gold foil gradient
+          const grad = ctx.createLinearGradient(0, 0, rect.width, rect.height);
+          grad.addColorStop(0, "#fecdd3");
+          grad.addColorStop(0.5, "#fda4af");
+          grad.addColorStop(1, "#fde68a");
+          ctx.globalCompositeOperation = "source-over";
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, rect.width, rect.height);
+
+          // Subtle shimmer stripes
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.28)";
+          ctx.lineWidth = 8;
+          for (let x = -rect.height; x < rect.width + rect.height; x += 24) {
+            ctx.beginPath();
+            ctx.moveTo(x, 0);
+            ctx.lineTo(x + rect.height, rect.height);
+            ctx.stroke();
+          }
+
+          // Hint text on foil
+          ctx.fillStyle = "rgba(159, 18, 57, 0.78)";
+          ctx.font =
+            "600 15px system-ui, -apple-system, BlinkMacSystemFont, sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(scratchHint, rect.width / 2, rect.height / 2);
+        };
+
+        const getClearedRatio = (): number => {
+          if (!ctx || canvas.width === 0 || canvas.height === 0) return 0;
+          const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+          const data = imageData.data;
+          let cleared = 0;
+          let sampled = 0;
+          // Sample every 16th pixel for fast mobile performance
+          for (let i = 3; i < data.length; i += 64) {
+            sampled++;
+            if ((data[i] ?? 255) < 128) {
+              cleared++;
+            }
+          }
+          return sampled === 0 ? 0 : cleared / sampled;
+        };
+
+        const completeScratch = (celebrate: boolean): void => {
+          if (!state.scratched) {
+            state.scratched = true;
+            saveState(state);
+          }
+          canvas.classList.add("opacity-0", "pointer-events-none");
+          scratchControls.classList.add("hidden");
+          wishPanel.classList.remove("hidden");
+          if (celebrate) {
+            burstFromElement(canvas, 18);
+          }
+        };
+
+        const scratchAt = (clientX: number, clientY: number): void => {
+          if (!ctx || state.scratched) return;
+          const rect = canvas.getBoundingClientRect();
+          const x = clientX - rect.left;
+          const y = clientY - rect.top;
+
+          ctx.globalCompositeOperation = "destination-out";
+          ctx.lineCap = "round";
+          ctx.lineJoin = "round";
+          ctx.lineWidth = 34;
+
+          ctx.beginPath();
+          if (lastPoint) {
+            ctx.moveTo(lastPoint.x, lastPoint.y);
+            ctx.lineTo(x, y);
+          } else {
+            ctx.moveTo(x, y);
+            ctx.lineTo(x + 0.1, y + 0.1);
+          }
+          ctx.stroke();
+          lastPoint = { x, y };
+
+          strokeCount++;
+          if (strokeCount % 8 === 0 && getClearedRatio() >= REVEAL_THRESHOLD) {
+            completeScratch(true);
+          }
+        };
+
+        const formatToday = (): string => {
+          const now = new Date();
+          const y = now.getFullYear();
+          const m = String(now.getMonth() + 1).padStart(2, "0");
+          const d = String(now.getDate()).padStart(2, "0");
+          return `${y}.${m}.${d}`;
+        };
+
+        const renderRedeemedView = (animateStamp: boolean): void => {
+          const displayWish = state.wish.trim() || receiptDefaultWish;
+          wishForm.classList.add("hidden");
+          redeemedSummary.classList.remove("hidden");
+          savedWishEl.textContent = `“${displayWish}”`;
+          savedTimeEl.textContent = `${redeemedAtLabel} ${state.redeemedAt}`;
+
+          stampDate.textContent = state.redeemedAt;
+          redeemStamp.classList.remove("hidden", "animate-stamp");
+          if (animateStamp) {
+            void redeemStamp.offsetWidth;
+            redeemStamp.classList.add("animate-stamp");
+          }
+        };
+
+        const initView = (): void => {
+          if (state.scratched) {
+            completeScratch(false);
+          } else {
+            canvas.classList.remove("opacity-0", "pointer-events-none");
+            scratchControls.classList.remove("hidden");
+            wishPanel.classList.add("hidden");
+            drawScratchFoil();
+          }
+
+          if (state.redeemed) {
+            renderRedeemedView(false);
+          } else {
+            wishForm.classList.remove("hidden");
+            redeemedSummary.classList.add("hidden");
+            redeemStamp.classList.add("hidden");
+            wishInput.value = state.wish;
+          }
+        };
+
+        // Scratch pointer events (unified mouse & touch)
+        canvas.addEventListener("pointerdown", (e: PointerEvent) => {
+          if (state.scratched) return;
+          isDrawing = true;
+          lastPoint = null;
+          canvas.setPointerCapture(e.pointerId);
+          scratchAt(e.clientX, e.clientY);
+        });
+
+        canvas.addEventListener("pointermove", (e: PointerEvent) => {
+          if (!isDrawing || state.scratched) return;
+          scratchAt(e.clientX, e.clientY);
+        });
+
+        const endScratch = (): void => {
+          if (!isDrawing) return;
+          isDrawing = false;
+          lastPoint = null;
+          if (!state.scratched && getClearedRatio() >= REVEAL_THRESHOLD) {
+            completeScratch(true);
+          }
+        };
+
+        canvas.addEventListener("pointerup", endScratch);
+        canvas.addEventListener("pointercancel", endScratch);
+
+        revealBtn.addEventListener("click", () => {
+          completeScratch(true);
+        });
+
+        // Preset wish chips
+        const presetButtons = document.querySelectorAll("[data-wish-preset]");
+        presetButtons.forEach((btn) => {
+          if (!(btn instanceof HTMLButtonElement)) return;
+          btn.addEventListener("click", () => {
+            const preset = btn.dataset["wishPreset"] ?? "";
+            wishInput.value = preset;
+            wishInput.focus();
+          });
+        });
+
+        // Redeem button
+        redeemBtn.addEventListener("click", () => {
+          state = {
+            scratched: true,
+            redeemed: true,
+            wish: wishInput.value.trim(),
+            redeemedAt: formatToday(),
+          };
+          saveState(state);
+          renderRedeemedView(true);
+          burstFromElement(redeemBtn, 26);
+        });
+
+        // Generate receipt PNG screenshot via Canvas 2D
+        let currentReceiptUrl: string | null = null;
+        let currentReceiptBlob: Blob | null = null;
+
+        const drawRoundedRect = (
+          c: CanvasRenderingContext2D,
+          x: number,
+          y: number,
+          w: number,
+          h: number,
+          r: number,
+        ): void => {
+          const radius = Math.min(r, w / 2, h / 2);
+          c.beginPath();
+          c.moveTo(x + radius, y);
+          c.arcTo(x + w, y, x + w, y + h, radius);
+          c.arcTo(x + w, y + h, x, y + h, radius);
+          c.arcTo(x, y + h, x, y, radius);
+          c.arcTo(x, y, x + w, y, radius);
+          c.closePath();
+        };
+
+        const wrapText = (
+          c: CanvasRenderingContext2D,
+          text: string,
+          maxWidth: number,
+        ): string[] => {
+          const lines: string[] = [];
+          let current = "";
+          for (const char of Array.from(text)) {
+            const candidate = current + char;
+            if (current && c.measureText(candidate).width > maxWidth) {
+              lines.push(current);
+              current = char;
+            } else {
+              current = candidate;
+            }
+          }
+          if (current) lines.push(current);
+          return lines;
+        };
+
+        const renderReceiptCanvas = (): HTMLCanvasElement => {
+          const fontSans =
+            'system-ui, -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif';
+          const fontMono =
+            "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace";
+
+          const width = 440;
+          const pad = 28;
+          const cardX = pad;
+          const cardW = width - pad * 2;
+
+          // Measure wish lines first to size card dynamically
+          const measureCanvas = document.createElement("canvas");
+          const measureCtx = measureCanvas.getContext("2d");
+          const displayWish = `“${state.wish.trim() || receiptDefaultWish}”`;
+          let wishLines = [displayWish];
+          if (measureCtx) {
+            measureCtx.font = `600 16px ${fontSans}`;
+            wishLines = wrapText(measureCtx, displayWish, cardW - 88);
+          }
+
+          const wishBoxH = 54 + wishLines.length * 24;
+          const topSectionH = 238;
+          const bottomSectionH = wishBoxH + 118;
+          const cardH = topSectionH + bottomSectionH;
+          const height = cardH + pad * 2;
+
+          const scale = 2;
+          const out = document.createElement("canvas");
+          out.width = width * scale;
+          out.height = height * scale;
+
+          const c = out.getContext("2d");
+          if (!c) return out;
+          c.scale(scale, scale);
+
+          // Outer warm gradient background
+          const bgGrad = c.createLinearGradient(0, 0, width, height);
+          bgGrad.addColorStop(0, "#fff1f2");
+          bgGrad.addColorStop(0.55, "#fdf2f8");
+          bgGrad.addColorStop(1, "#fffbeb");
+          c.fillStyle = bgGrad;
+          c.fillRect(0, 0, width, height);
+
+          // Soft ambient circles
+          c.fillStyle = "rgba(254, 205, 211, 0.35)";
+          c.beginPath();
+          c.arc(40, 40, 110, 0, Math.PI * 2);
+          c.fill();
+          c.fillStyle = "rgba(253, 230, 138, 0.35)";
+          c.beginPath();
+          c.arc(width - 30, height - 30, 110, 0, Math.PI * 2);
+          c.fill();
+
+          // Ticket card shadow + fill
+          c.save();
+          c.shadowColor = "rgba(244, 63, 94, 0.14)";
+          c.shadowBlur = 24;
+          c.shadowOffsetY = 10;
+          drawRoundedRect(c, cardX, pad, cardW, cardH, 24);
+          c.fillStyle = "#ffffff";
+          c.fill();
+          c.restore();
+
+          // Ticket card border
+          drawRoundedRect(c, cardX, pad, cardW, cardH, 24);
+          c.strokeStyle = "rgba(254, 205, 211, 0.9)";
+          c.lineWidth = 1.5;
+          c.stroke();
+
+          // Badge pill
+          const badgeLabel = `✦ ${badgeText}`;
+          c.font = `600 11px ${fontSans}`;
+          const badgeW = c.measureText(badgeLabel).width + 24;
+          drawRoundedRect(c, cardX + 24, pad + 24, badgeW, 26, 13);
+          c.fillStyle = "#ffe4e6";
+          c.fill();
+          c.fillStyle = "#e11d48";
+          c.textAlign = "center";
+          c.textBaseline = "middle";
+          c.fillText(badgeLabel, cardX + 24 + badgeW / 2, pad + 37);
+
+          // Heart emblem on top-right
+          c.fillStyle = "#fff1f2";
+          c.beginPath();
+          c.arc(cardX + cardW - 38, pad + 37, 16, 0, Math.PI * 2);
+          c.fill();
+          c.fillStyle = "#fb7185";
+          c.font = `600 16px ${fontSans}`;
+          c.fillText("♥", cardX + cardW - 38, pad + 38);
+
+          // Recipient & Title
+          c.textAlign = "center";
+          c.fillStyle = "#fb7185";
+          c.font = `500 14px ${fontSans}`;
+          c.fillText(recipientText, width / 2, pad + 76);
+
+          c.fillStyle = "#f43f5e";
+          c.font = `700 32px ${fontSans}`;
+          c.fillText(titleText, width / 2, pad + 112);
+
+          // Benefit banner
+          const bannerX = cardX + 24;
+          const bannerY = pad + 140;
+          const bannerW = cardW - 48;
+          const bannerH = 74;
+          const bannerGrad = c.createLinearGradient(
+            bannerX,
+            bannerY,
+            bannerX + bannerW,
+            bannerY,
+          );
+          bannerGrad.addColorStop(0, "#fb7185");
+          bannerGrad.addColorStop(0.5, "#f472b6");
+          bannerGrad.addColorStop(1, "#fb7185");
+
+          drawRoundedRect(c, bannerX, bannerY, bannerW, bannerH, 16);
+          c.fillStyle = bannerGrad;
+          c.fill();
+
+          c.save();
+          c.setLineDash([6, 5]);
+          drawRoundedRect(
+            c,
+            bannerX + 2,
+            bannerY + 2,
+            bannerW - 4,
+            bannerH - 4,
+            14,
+          );
+          c.strokeStyle = "rgba(255, 255, 255, 0.55)";
+          c.lineWidth = 1.5;
+          c.stroke();
+          c.restore();
+
+          c.fillStyle = "#ffffff";
+          c.font = `700 22px ${fontSans}`;
+          c.fillText(benefitText, width / 2, bannerY + bannerH / 2 + 1);
+
+          // Vintage tilted redeemed stamp
+          c.save();
+          c.translate(cardX + cardW - 76, pad + topSectionH - 36);
+          c.rotate((-14 * Math.PI) / 180);
+          drawRoundedRect(c, -56, -24, 112, 48, 10);
+          c.fillStyle = "rgba(255, 255, 255, 0.9)";
+          c.fill();
+          c.strokeStyle = "rgba(244, 63, 94, 0.88)";
+          c.lineWidth = 2.5;
+          c.stroke();
+          c.fillStyle = "#f43f5e";
+          c.font = `900 16px ${fontSans}`;
+          c.fillText(stampLabelText, 0, -5);
+          c.fillStyle = "#fb7185";
+          c.font = `600 10px ${fontMono}`;
+          c.fillText(state.redeemedAt, 0, 13);
+          c.restore();
+
+          // Perforation line + side notches
+          const dividerY = pad + topSectionH;
+          c.save();
+          c.setLineDash([6, 6]);
+          c.beginPath();
+          c.moveTo(cardX + 18, dividerY);
+          c.lineTo(cardX + cardW - 18, dividerY);
+          c.strokeStyle = "#fecdd3";
+          c.lineWidth = 1.5;
+          c.stroke();
+          c.restore();
+
+          // Left & right half-circle cutouts
+          c.fillStyle = "#fff1f2";
+          c.beginPath();
+          c.arc(cardX, dividerY, 12, -Math.PI / 2, Math.PI / 2);
+          c.fill();
+          c.strokeStyle = "rgba(254, 205, 211, 0.9)";
+          c.lineWidth = 1.5;
+          c.stroke();
+
+          c.fillStyle = "#fffbeb";
+          c.beginPath();
+          c.arc(cardX + cardW, dividerY, 12, Math.PI / 2, (Math.PI * 3) / 2);
+          c.fill();
+          c.strokeStyle = "rgba(254, 205, 211, 0.9)";
+          c.stroke();
+
+          // Wish summary box
+          const wishBoxX = cardX + 24;
+          const wishBoxY = dividerY + 22;
+          const wishBoxW = cardW - 48;
+          drawRoundedRect(c, wishBoxX, wishBoxY, wishBoxW, wishBoxH, 16);
+          c.fillStyle = "rgba(255, 241, 242, 0.75)";
+          c.fill();
+          c.strokeStyle = "#ffe4e6";
+          c.lineWidth = 1;
+          c.stroke();
+
+          c.fillStyle = "#e11d48";
+          c.font = `600 16px ${fontSans}`;
+          wishLines.forEach((line, idx) => {
+            c.fillText(line, width / 2, wishBoxY + 24 + idx * 24);
+          });
+
+          c.fillStyle = "#71717a";
+          c.font = `400 12px ${fontSans}`;
+          c.fillText(
+            `${redeemedAtLabel} ${state.redeemedAt}`,
+            width / 2,
+            wishBoxY + wishBoxH - 18,
+          );
+
+          // Terms bar
+          const termsY = wishBoxY + wishBoxH + 16;
+          drawRoundedRect(c, wishBoxX, termsY, wishBoxW, 40, 14);
+          c.fillStyle = "rgba(255, 251, 235, 0.95)";
+          c.fill();
+
+          const termsLine = `${termsHeadingText}${termsText}`;
+          c.fillStyle = "#b45309";
+          c.font = `600 13px ${fontSans}`;
+          c.fillText(termsLine, width / 2, termsY + 21);
+
+          // Footer metadata
+          const footerY = termsY + 62;
+          c.textAlign = "left";
+          c.fillStyle = "#a1a1aa";
+          c.font = `400 12px ${fontSans}`;
+          c.fillText(`${expiryLabelText}${expiryText}`, wishBoxX, footerY);
+
+          c.textAlign = "right";
+          c.font = `500 12px ${fontMono}`;
+          c.fillText(couponNumber, wishBoxX + wishBoxW, footerY);
+
+          return out;
+        };
+
+        const closeReceiptModal = (): void => {
+          receiptModal.classList.add("hidden");
+          receiptModal.classList.remove("flex");
+        };
+
+        const canNativeShareFile = (file: File): boolean => {
+          if (
+            typeof navigator.share !== "function" ||
+            typeof navigator.canShare !== "function"
+          ) {
+            return false;
+          }
+          try {
+            return navigator.canShare({ files: [file] });
+          } catch {
+            return false;
+          }
+        };
+
+        const makeReceiptFile = (blob: Blob): File => {
+          const filename = `love-coupon-${state.redeemedAt.replace(/\./g, "") || "5201314"}.png`;
+          return new File([blob], filename, { type: "image/png" });
+        };
+
+        saveReceiptBtn.addEventListener("click", () => {
+          const rendered = renderReceiptCanvas();
+          rendered.toBlob((blob) => {
+            if (!blob) return;
+            if (currentReceiptUrl) {
+              URL.revokeObjectURL(currentReceiptUrl);
+            }
+            currentReceiptBlob = blob;
+            currentReceiptUrl = URL.createObjectURL(blob);
+            receiptPreviewImg.src = currentReceiptUrl;
+
+            const testFile = makeReceiptFile(blob);
+            downloadReceiptBtn.textContent = canNativeShareFile(testFile)
+              ? shareReceiptText
+              : downloadReceiptText;
+
+            receiptModal.classList.remove("hidden");
+            receiptModal.classList.add("flex");
+            burstFromElement(saveReceiptBtn, 14);
+          }, "image/png");
+        });
+
+        downloadReceiptBtn.addEventListener("click", async () => {
+          if (!currentReceiptBlob || !currentReceiptUrl) return;
+          const file = makeReceiptFile(currentReceiptBlob);
+
+          // Prefer native share sheet on mobile (requires HTTPS secure context)
+          if (canNativeShareFile(file)) {
+            try {
+              await navigator.share({ files: [file] });
+              return;
+            } catch (err) {
+              if (err instanceof DOMException && err.name === "AbortError") {
+                return;
+              }
+            }
+          }
+
+          // Fallback: direct PNG download
+          const link = document.createElement("a");
+          link.href = currentReceiptUrl;
+          link.download = file.name;
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+        });
+
+        closeModalBtn.addEventListener("click", closeReceiptModal);
+        receiptModal.addEventListener("click", (e: MouseEvent) => {
+          if (e.target === receiptModal) {
+            closeReceiptModal();
+          }
+        });
+
+        // Reset button
+        resetBtn.addEventListener("click", () => {
+          state = {
+            scratched: false,
+            redeemed: false,
+            wish: "",
+            redeemedAt: "",
+          };
+          saveState(state);
+          strokeCount = 0;
+          initView();
+        });
+
+        // Heart Easter egg triggers
+        const heartTriggers = document.querySelectorAll("[data-heart-trigger]");
+        heartTriggers.forEach((trigger) => {
+          if (!(trigger instanceof HTMLElement)) return;
+          trigger.addEventListener("click", () => {
+            burstFromElement(trigger, 10);
+          });
+        });
+
+        // Redraw foil on resize if not yet scratched
+        let resizeTimer: number | undefined;
+        window.addEventListener("resize", () => {
+          if (state.scratched) return;
+          window.clearTimeout(resizeTimer);
+          resizeTimer = window.setTimeout(() => {
+            drawScratchFoil();
+          }, 150);
+        });
+
+        initView();
+      }
+    </script>
+  </body>
+</html>
