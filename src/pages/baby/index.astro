@@ -300,6 +300,64 @@ import "@/styles/global.css";
 
         let audioCtx: AudioContext | null = null;
         let masterGain: GainNode | null = null;
+        let silentUnlockAudio: HTMLAudioElement | null = null;
+
+        // Build a minimal 0.1s silent 8-bit PCM WAV to switch iOS AVAudioSession
+        // from "ambient" (obeys mute switch) to "playback" (plays in silent mode).
+        const createSilentWavUrl = (): string => {
+          const sampleRate = 8000;
+          const numSamples = 800;
+          const buffer = new ArrayBuffer(44 + numSamples);
+          const view = new DataView(buffer);
+          const writeStr = (offset: number, str: string): void => {
+            for (let i = 0; i < str.length; i++) {
+              view.setUint8(offset + i, str.charCodeAt(i));
+            }
+          };
+          writeStr(0, "RIFF");
+          view.setUint32(4, 36 + numSamples, true);
+          writeStr(8, "WAVE");
+          writeStr(12, "fmt ");
+          view.setUint32(16, 16, true);
+          view.setUint16(20, 1, true); // PCM
+          view.setUint16(22, 1, true); // mono
+          view.setUint32(24, sampleRate, true);
+          view.setUint32(28, sampleRate, true);
+          view.setUint16(32, 1, true);
+          view.setUint16(34, 8, true); // 8-bit unsigned
+          writeStr(36, "data");
+          view.setUint32(40, numSamples, true);
+          new Uint8Array(buffer, 44).fill(0x80); // 0x80 = silence for 8-bit PCM
+          return URL.createObjectURL(new Blob([buffer], { type: "audio/wav" }));
+        };
+
+        const unlockIOSPlaybackSession = (): void => {
+          // 1) Modern iOS (Safari 17+ / WebKit) AudioSession API
+          const nav = navigator as Navigator & {
+            audioSession?: { type: string };
+          };
+          if (nav.audioSession) {
+            try {
+              nav.audioSession.type = "playback";
+            } catch {
+              // Ignore if browser rejects assignment
+            }
+          }
+
+          // 2) Universal iOS fallback: playing a tiny silent <audio> forces playback mode
+          if (!silentUnlockAudio) {
+            const el = document.createElement("audio");
+            el.setAttribute("playsinline", "");
+            el.loop = true;
+            el.src = createSilentWavUrl();
+            silentUnlockAudio = el;
+          }
+          if (silentUnlockAudio.paused) {
+            void silentUnlockAudio.play().catch(() => {
+              // Will retry on next user gesture
+            });
+          }
+        };
 
         const ripples: Ripple[] = [];
         const sparkles: Sparkle[] = [];
@@ -324,6 +382,9 @@ import "@/styles/global.css";
         };
 
         const ensureAudio = (): void => {
+          if (soundEnabled) {
+            unlockIOSPlaybackSession();
+          }
           if (!audioCtx) {
             const AudioCtor =
               window.AudioContext ||
@@ -833,6 +894,19 @@ import "@/styles/global.css";
           toggleSoundBtn.textContent = soundEnabled
             ? "声音：开启 🔊"
             : "声音：静音 🔇";
+          if (soundEnabled) {
+            ensureAudio();
+          } else {
+            silentUnlockAudio?.pause();
+          }
+        });
+
+        document.addEventListener("visibilitychange", () => {
+          if (document.hidden) {
+            silentUnlockAudio?.pause();
+          } else if (started && soundEnabled) {
+            unlockIOSPlaybackSession();
+          }
         });
 
         toggleFullscreenBtn.addEventListener("click", async () => {
