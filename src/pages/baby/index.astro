@@ -7,10 +7,17 @@ import "@/styles/global.css";
   <head>
     <meta charset="utf-8" />
     <meta
-      content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"
+      content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"
       name="viewport"
     />
-    <link href="/favicon.svg" rel="icon" type="image/svg+xml" />
+    <link href="/baby/icon.svg" rel="icon" type="image/svg+xml" />
+    <link href="/baby/icon-180.png" rel="apple-touch-icon" />
+    <link href="/baby/manifest.webmanifest" rel="manifest" />
+    <meta content="#fffbeb" name="theme-color" />
+    <meta content="yes" name="apple-mobile-web-app-capable" />
+    <meta content="yes" name="mobile-web-app-capable" />
+    <meta content="default" name="apple-mobile-web-app-status-bar-style" />
+    <meta content="宝宝点点乐" name="apple-mobile-web-app-title" />
     <title>宝宝点点乐</title>
     <meta content="给两岁宝宝的安全砸键盘与点点乐游乐场" name="description" />
   </head>
@@ -53,7 +60,7 @@ import "@/styles/global.css";
     <!-- Subtle parent long-press lock trigger -->
     <button
       aria-label="家长设置（长按 2 秒）"
-      class="fixed top-3 right-3 z-20 hidden size-11 cursor-pointer items-center justify-center rounded-full bg-white/60 text-zinc-500 shadow-xs backdrop-blur-xs transition-opacity active:scale-95"
+      class="fixed top-[calc(0.75rem+env(safe-area-inset-top))] right-[calc(0.75rem+env(safe-area-inset-right))] z-20 hidden size-11 cursor-pointer items-center justify-center rounded-full bg-white/60 text-zinc-500 shadow-xs backdrop-blur-xs transition-opacity active:scale-95"
       id="parent-lock-btn"
       type="button"
     >
@@ -348,6 +355,7 @@ import "@/styles/global.css";
           if (!silentUnlockAudio) {
             const el = document.createElement("audio");
             el.setAttribute("playsinline", "");
+            el.setAttribute("x-webkit-airplay", "deny");
             el.loop = true;
             el.src = createSilentWavUrl();
             silentUnlockAudio = el;
@@ -399,8 +407,9 @@ import "@/styles/global.css";
             masterGain.gain.value = 0.28;
             masterGain.connect(audioCtx.destination);
           }
-          if (audioCtx.state === "suspended") {
-            void audioCtx.resume();
+          // Handle both "suspended" and iOS WebKit's "interrupted" state
+          if (audioCtx.state !== "running") {
+            void audioCtx.resume().catch(() => {});
           }
         };
 
@@ -678,6 +687,8 @@ import "@/styles/global.css";
             ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
 
             if (item.emoji) {
+              // Reset fillStyle from the background CanvasGradient so iOS WebKit renders color emojis instead of a white gradient silhouette
+              ctx.fillStyle = "#000000";
               ctx.font = `${Math.round(item.size)}px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`;
               ctx.textAlign = "center";
               ctx.textBaseline = "middle";
@@ -867,8 +878,17 @@ import "@/styles/global.css";
         });
 
         // Theme buttons
+        const THEME_COLORS: Record<ThemeId, string> = {
+          animals: "#fffbeb",
+          shapes: "#fdf4ff",
+          night: "#0f172a",
+        };
+        const themeColorMeta = document.querySelector(
+          'meta[name="theme-color"]',
+        );
         const themeButtons = document.querySelectorAll("[data-theme-btn]");
         const syncThemeButtons = (): void => {
+          themeColorMeta?.setAttribute("content", THEME_COLORS[theme]);
           themeButtons.forEach((btn) => {
             if (!(btn instanceof HTMLButtonElement)) return;
             const active = btn.dataset["themeBtn"] === theme;
@@ -905,7 +925,7 @@ import "@/styles/global.css";
           if (document.hidden) {
             silentUnlockAudio?.pause();
           } else if (started && soundEnabled) {
-            unlockIOSPlaybackSession();
+            ensureAudio();
           }
         });
 
@@ -920,6 +940,12 @@ import "@/styles/global.css";
             // Ignore fullscreen errors on unsupported browsers
           }
         });
+
+        if ("serviceWorker" in navigator) {
+          void navigator.serviceWorker
+            .register("/baby/sw.js", { scope: "/baby/" })
+            .catch(() => {});
+        }
 
         window.addEventListener("resize", resizeCanvas);
         initBgStars();

@@ -1,0 +1,32 @@
+{
+  "id": "/baby/",
+  "name": "宝宝点点乐",
+  "short_name": "宝宝点点乐",
+  "description": "给两岁宝宝的安全砸键盘与点点乐游乐场",
+  "lang": "zh-CN",
+  "start_url": "/baby/",
+  "scope": "/baby/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#fffbeb",
+  "theme_color": "#fffbeb",
+  "icons": [
+    {
+      "src": "/baby/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/baby/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/baby/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
